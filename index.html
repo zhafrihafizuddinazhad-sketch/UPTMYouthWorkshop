@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPTM Youth Workshop 2026 - Attendance & Group Allocation</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            uptmOrange: '#e88931',
+            uptmDark: '#222222',
+            uptmLight: '#f5f5f5'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #e88931;
+      --primary-dark: #c76f1f;
+      --dark: #171717;
+      --muted: #6b7280;
+      --card: rgba(255,255,255,0.88);
+      --ring: rgba(232,137,49,0.35);
+    }
+
+    * {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 10% 10%, rgba(232,137,49,0.18), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(59,130,246,0.12), transparent 32%),
+        linear-gradient(135deg, #fff7ed 0%, #f8fafc 40%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(17,17,17,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17,17,17,0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+      z-index: -1;
+    }
+
+    .app-header {
+      background:
+        linear-gradient(135deg, rgba(23,23,23,0.98), rgba(39,39,42,0.96)),
+        radial-gradient(circle at 20% 0%, rgba(232,137,49,0.5), transparent 38%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    }
+
+    .brand-logo {
+      background: linear-gradient(135deg, #ffffff, #fff7ed);
+      box-shadow: 0 10px 25px rgba(232,137,49,0.25);
+    }
+
+    .glass-panel {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.78);
+      box-shadow:
+        0 20px 60px rgba(15,23,42,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .section-title {
+      letter-spacing: -0.035em;
+    }
+
+    .tab-btn,
+    button {
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .tab-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+
+    .tab-btn.bg-uptmOrange {
+      background: linear-gradient(135deg, var(--primary), #f59e0b) !important;
+      box-shadow: 0 12px 28px rgba(232,137,49,0.35);
+    }
+
+    .action-primary {
+      background: linear-gradient(135deg, var(--primary), #f59e0b) !important;
+      box-shadow: 0 14px 28px rgba(232,137,49,0.28);
+    }
+
+    .action-primary:hover {
+      box-shadow: 0 18px 34px rgba(232,137,49,0.36);
+    }
+
+    input {
+      transition: box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 4px var(--ring);
+      background: #fff;
+    }
+
+    .scanner-shell {
+      background:
+        linear-gradient(135deg, rgba(0,0,0,0.92), rgba(24,24,27,0.9)),
+        radial-gradient(circle at 50% 0%, rgba(232,137,49,0.22), transparent 38%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 25px 60px rgba(0,0,0,0.22);
+    }
+
+    .scanner-shell::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 1rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+
+    .stat-card {
+      background: linear-gradient(180deg, #fff, #fff7ed);
+      border: 1px solid rgba(232,137,49,0.14);
+      box-shadow: 0 12px 28px rgba(15,23,42,0.06);
+    }
+
+    .participant-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      border: 1px solid rgba(226,232,240,0.9);
+    }
+
+    .participant-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 30px rgba(15,23,42,0.10);
+      border-color: rgba(232,137,49,0.55);
+    }
+
+    .sdg-banner {
+      background: linear-gradient(to right, #E5243B 5%, #DDA63A 15%, #4C9F38 25%, #C5192D 35%, #FF3A21 45%, #26BDE2 55%, #FCC30B 65%, #A21942 75%, #FD6925 85%, #BF8B2E 95%);
+      height: 7px;
+      width: 100%;
+      box-shadow: 0 -8px 20px rgba(0,0,0,0.10);
+    }
+
+    .drag-over {
+      outline: 3px dashed var(--primary);
+      outline-offset: -8px;
+      background: #fff7ed !important;
+    }
+
+    #qr-reader video,
+    #qr-reader img,
+    #qr-reader canvas {
+      border-radius: 1rem;
+    }
+
+    #qr-reader {
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+
+    table tbody tr {
+      transition: background .15s ease;
+    }
+
+    table tbody tr:hover {
+      background: #fff7ed;
+    }
+
+    #toast {
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .soft-badge {
+      background: rgba(232,137,49,0.13);
+      color: #9a4d11;
+      border: 1px solid rgba(232,137,49,0.18);
+    }
+
+    @media (max-width: 768px) {
+      .app-header {
+        position: static;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col text-gray-800 font-sans">
+
+<header class="app-header text-white p-4 md:p-5 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+      <div class="brand-logo text-uptmDark w-12 h-12 rounded-2xl flex items-center justify-center">
+        <i class="fa-solid fa-graduation-cap text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-uptmOrange uppercase leading-tight tracking-tight">UPTM Youth Workshop 2026</h1>
+        <p class="text-xs text-gray-300">Smart Attendance • Auto Group Allocation • Google Sheets Sync</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 justify-center">
+      <button onclick="switchTab('scan')" id="tab-scan" class="tab-btn bg-uptmOrange text-white px-4 py-2 rounded-lg text-sm font-bold">
+        <i class="fa-solid fa-qrcode mr-1"></i> Scan Attendance
+      </button>
+      <button onclick="switchTab('groups')" id="tab-groups" class="tab-btn bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm font-bold">
+        <i class="fa-solid fa-users mr-1"></i> Groups
+      </button>
+      <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm font-bold">
+        <i class="fa-solid fa-table mr-1"></i> Summary
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow max-w-7xl mx-auto w-full p-4 md:p-8 space-y-6">
+
+  <section class="glass-panel rounded-3xl p-5 md:p-6 overflow-hidden relative">
+    <div class="absolute -right-10 -top-16 w-48 h-48 rounded-full bg-orange-300/20 blur-3xl"></div>
+    <div class="absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-blue-300/20 blur-3xl"></div>
+    <div class="relative flex flex-col lg:flex-row justify-between gap-5 items-start lg:items-center">
+      <div>
+        <span class="soft-badge inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold mb-3">
+          <i class="fa-solid fa-bolt"></i> Live Event Dashboard
+        </span>
+        <h2 class="text-2xl md:text-4xl font-extrabold text-uptmDark section-title">
+          Manage check-in and group allocation in one place.
+        </h2>
+        <p class="text-gray-500 text-sm md:text-base mt-2 max-w-2xl">
+          Scan QR, upload QR image, allocate participants automatically, and sync records into Google Sheets.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 w-full lg:w-auto">
+        <div class="stat-card rounded-2xl px-5 py-4 min-w-[150px]">
+          <p class="text-xs font-bold text-gray-500 uppercase">System</p>
+          <p class="text-lg font-extrabold text-uptmDark">Ready</p>
+        </div>
+        <div class="stat-card rounded-2xl px-5 py-4 min-w-[150px]">
+          <p class="text-xs font-bold text-gray-500 uppercase">Sync</p>
+          <p class="text-lg font-extrabold text-uptmOrange">Sheets</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SCAN VIEW -->
+  <section id="view-scan" class="glass-panel rounded-3xl p-5 md:p-7">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2">
+        <h2 class="text-2xl md:text-3xl font-extrabold text-uptmDark mb-2 section-title">
+          <i class="fa-solid fa-camera text-uptmOrange mr-2"></i>Scan QR Attendance
+        </h2>
+        <p class="text-sm text-gray-500 mb-5">
+          Scan QR melalui kamera atau upload gambar QR daripada laptop/telefon.
+          Format QR: <b>ID,Name</b> atau <b>ID|Name</b>. Contoh: <code>PT001,Ahmad Ali</code>
+        </p>
+
+        <div class="scanner-shell relative rounded-3xl min-h-[340px] flex items-center justify-center overflow-hidden border border-white/10">
+          <div id="qr-reader" class="w-full max-w-xl"></div>
+          <div id="qr-placeholder" class="absolute text-white text-center pointer-events-none">
+            <i class="fa-solid fa-qrcode text-6xl opacity-40 mb-3"></i>
+            <p class="text-sm opacity-70">Camera ready / upload QR image</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button id="start-camera-btn" onclick="startScanner()" class="action-primary text-white px-5 py-2.5 rounded-xl font-bold shadow">
+            <i class="fa-solid fa-play mr-1"></i> Start Camera
+          </button>
+
+          <button id="stop-camera-btn" onclick="stopScanner()" class="hidden bg-gray-700 hover:bg-black text-white px-5 py-2.5 rounded-xl font-bold shadow">
+            <i class="fa-solid fa-stop mr-1"></i> Stop Camera
+          </button>
+
+          <input type="file" id="qr-image-input" accept="image/*" class="hidden" onchange="scanImageQR(event)" />
+
+          <button onclick="document.getElementById('qr-image-input').click()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-blue-500/20">
+            <i class="fa-solid fa-image mr-1"></i> Upload QR Image
+          </button>
+
+          <button onclick="showManualForm()" class="bg-white/90 hover:bg-white text-uptmDark border border-gray-200 px-5 py-2.5 rounded-xl font-bold shadow-sm">
+            <i class="fa-solid fa-keyboard mr-1"></i> Manual Entry
+          </button>
+        </div>
+
+        <form id="manual-form" onsubmit="handleManualSubmit(event)" class="hidden mt-5 bg-white rounded-xl p-5 border border-gray-200 max-w-xl">
+          <h3 class="font-extrabold mb-3">Manual Check-In</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input id="manual-id" class="border border-gray-300 rounded-lg px-4 py-2" placeholder="Participant ID" />
+            <input id="manual-name" required class="border border-gray-300 rounded-lg px-4 py-2" placeholder="Full Name *" />
+          </div>
+          <button class="mt-3 bg-uptmDark hover:bg-black text-white px-5 py-2 rounded-lg font-bold">
+            Check In
+          </button>
+        </form>
+      </div>
+
+      <aside class="bg-white/75 rounded-3xl border border-white/70 p-5 shadow-sm">
+        <h3 class="font-extrabold text-gray-700 mb-4 border-b pb-2">Latest Check-In</h3>
+        <div id="latest-result" class="text-center py-12 text-gray-400">
+          <i class="fa-solid fa-user text-5xl mb-3"></i>
+          <p class="text-sm italic">Waiting for scan...</p>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-3 text-center">
+          <div class="stat-card rounded-2xl p-4">
+            <p class="text-xs text-gray-500">Total Check-In</p>
+            <p id="total-attendance-card" class="text-2xl md:text-3xl font-extrabold text-uptmDark section-title">0</p>
+          </div>
+          <div class="stat-card rounded-2xl p-4">
+            <p class="text-xs text-gray-500">Unassigned</p>
+            <p id="unassigned-card" class="text-2xl font-extrabold text-uptmOrange">0</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GROUP VIEW -->
+  <section id="view-groups" class="hidden glass-panel rounded-2xl p-6">
+    <div class="flex flex-col md:flex-row justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-uptmDark section-title">
+          <i class="fa-solid fa-users text-uptmOrange mr-2"></i>Group Allocation
+        </h2>
+        <p class="text-sm text-gray-500">Peserta yang scan QR akan terus auto masuk group yang masih kosong.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="autoAllocateAll()" class="action-primary text-white px-4 py-2 rounded-xl font-bold">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto Allocate All
+        </button>
+        <button onclick="addGroup()" class="bg-white/90 hover:bg-white text-uptmDark border border-gray-200 px-4 py-2 rounded-xl font-bold shadow-sm">
+          <i class="fa-solid fa-plus mr-1"></i> Add Group
+        </button>
+        <button onclick="exportGroupsCSV()" class="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-4 py-2 rounded-xl font-bold shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-file-csv mr-1"></i> Export Groups
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+      <aside class="bg-white/85 rounded-3xl border border-white/80 p-4 shadow-sm">
+        <h3 class="font-extrabold mb-3">Participants Pool</h3>
+        <input id="participant-search" onkeyup="renderAll()" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3" placeholder="Search participant..." />
+        <div id="participants-pool" class="space-y-3 max-h-[580px] overflow-y-auto"></div>
+      </aside>
+
+      <div class="lg:col-span-3 overflow-x-auto">
+        <div id="group-board" class="flex gap-4 min-w-max pb-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY VIEW -->
+  <section id="view-summary" class="hidden glass-panel rounded-2xl p-6">
+    <div class="flex flex-col md:flex-row justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-uptmDark">
+          <i class="fa-solid fa-table text-uptmOrange mr-2"></i>Attendance Summary
+        </h2>
+        <p class="text-sm text-gray-500">Data disimpan dalam browser dan dihantar ke Google Sheets.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportAttendanceCSV()" class="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-4 py-2 rounded-xl font-bold shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-file-csv mr-1"></i> Export Attendance
+        </button>
+        <button onclick="clearAllData()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 py-2 rounded-xl font-bold">
+          <i class="fa-solid fa-trash mr-1"></i> Clear All
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto bg-white rounded-2xl border border-gray-200">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+          <tr>
+            <th class="px-4 py-3 text-left">No.</th>
+            <th class="px-4 py-3 text-left">ID</th>
+            <th class="px-4 py-3 text-left">Name</th>
+            <th class="px-4 py-3 text-left">Group</th>
+            <th class="px-4 py-3 text-left">Method</th>
+            <th class="px-4 py-3 text-left">Time</th>
+            <th class="px-4 py-3 text-left">Sheet</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+
+<footer class="max-w-7xl mx-auto w-full px-4 md:px-8 pb-5 text-center text-xs text-gray-500">
+  Built for UPTM Youth Workshop 2026 • Attendance and allocation dashboard
+</footer>
+
+<div class="sdg-banner mt-auto"></div>
+
+<div id="toast" class="fixed bottom-7 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all z-50">
+  <span id="toast-message">Message</span>
+</div>
+
+<script>
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-9lVEbQE9ezLhmFUd2UpzF16u6UZkJsdS8ezq12DQhqtyad6q144wSvt91J6fHpvZHw/exec";
+
+  let attendanceData = JSON.parse(localStorage.getItem("uptm_attendance_data_v2") || "[]");
+  let participants = JSON.parse(localStorage.getItem("uptm_participants_v2") || "[]");
+  let assignments = JSON.parse(localStorage.getItem("uptm_assignments_v2") || "{}");
+  let groups = JSON.parse(localStorage.getItem("uptm_groups_v2") || JSON.stringify([
+    { id: "g1", name: "Group Alpha", capacity: 5 },
+    { id: "g2", name: "Group Beta", capacity: 5 },
+    { id: "g3", name: "Group Gamma", capacity: 5 },
+    { id: "g4", name: "Group Delta", capacity: 5 },
+    { id: "g5", name: "Group Epsilon", capacity: 5 }
+  ]));
+
+  let html5QrCode = null;
+  let isScanning = false;
+  let lastScannedText = "";
+  let throttleTimer = null;
+
+  function saveLocal() {
+    localStorage.setItem("uptm_attendance_data_v2", JSON.stringify(attendanceData));
+    localStorage.setItem("uptm_participants_v2", JSON.stringify(participants));
+    localStorage.setItem("uptm_assignments_v2", JSON.stringify(assignments));
+    localStorage.setItem("uptm_groups_v2", JSON.stringify(groups));
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-message").textContent = message;
+    toast.classList.remove("opacity-0", "pointer-events-none");
+    setTimeout(() => toast.classList.add("opacity-0", "pointer-events-none"), 2600);
+  }
+
+  function switchTab(tab) {
+    ["scan", "groups", "summary"].forEach(t => {
+      document.getElementById("view-" + t).classList.add("hidden");
+      const btn = document.getElementById("tab-" + t);
+      btn.className = "tab-btn bg-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm font-bold";
+    });
+
+    document.getElementById("view-" + tab).classList.remove("hidden");
+    document.getElementById("tab-" + tab).className = "tab-btn bg-uptmOrange text-white px-4 py-2 rounded-lg text-sm font-bold";
+
+    if (tab !== "scan" && isScanning) stopScanner();
+    renderAll();
+  }
+
+  function parseQR(decodedText) {
+    let id = "";
+    let name = decodedText.trim();
+
+    if (decodedText.includes(",")) {
+      const parts = decodedText.split(",");
+      id = (parts[0] || "").trim();
+      name = (parts.slice(1).join(",") || "").trim();
+    } else if (decodedText.includes("|")) {
+      const parts = decodedText.split("|");
+      id = (parts[0] || "").trim();
+      name = (parts.slice(1).join("|") || "").trim();
+    }
+
+    if (!name) name = decodedText.trim();
+    return { id, name };
+  }
+
+  async function startScanner() {
+    if (isScanning) return;
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+
+    document.getElementById("qr-placeholder").style.display = "none";
+
+    try {
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        () => {}
+      );
+
+      isScanning = true;
+      document.getElementById("start-camera-btn").classList.add("hidden");
+      document.getElementById("stop-camera-btn").classList.remove("hidden");
+      showToast("Camera started");
+    } catch (err) {
+      document.getElementById("qr-placeholder").style.display = "block";
+      showToast("Camera tak boleh dibuka. Cuba upload QR image.");
+      console.error(err);
+    }
+  }
+
+  async function stopScanner() {
+    if (!html5QrCode || !isScanning) return;
+
+    try {
+      await html5QrCode.stop();
+      html5QrCode.clear();
+    } catch (err) {
+      console.error(err);
+    }
+
+    isScanning = false;
+    document.getElementById("qr-placeholder").style.display = "block";
+    document.getElementById("start-camera-btn").classList.remove("hidden");
+    document.getElementById("stop-camera-btn").classList.add("hidden");
+  }
+
+  async function scanImageQR(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+
+    if (isScanning) {
+      await stopScanner();
+    }
+
+    document.getElementById("qr-placeholder").style.display = "none";
+
+    try {
+      const decodedText = await html5QrCode.scanFile(file, true);
+      onScanSuccess(decodedText);
+    } catch (err) {
+      document.getElementById("qr-placeholder").style.display = "block";
+      showToast("QR code tak dijumpai dalam gambar.");
+      console.error(err);
+    }
+
+    event.target.value = "";
+  }
+
+  function onScanSuccess(decodedText) {
+    if (decodedText === lastScannedText) return;
+    lastScannedText = decodedText;
+    clearTimeout(throttleTimer);
+    throttleTimer = setTimeout(() => lastScannedText = "", 3000);
+
+    const data = parseQR(decodedText);
+    checkInParticipant(data.id, data.name, "QR");
+  }
+
+  function showManualForm() {
+    document.getElementById("manual-form").classList.toggle("hidden");
+  }
+
+  function handleManualSubmit(event) {
+    event.preventDefault();
+    const id = document.getElementById("manual-id").value.trim();
+    const name = document.getElementById("manual-name").value.trim();
+
+    if (!name) return;
+
+    checkInParticipant(id, name, "Manual");
+
+    document.getElementById("manual-id").value = "";
+    document.getElementById("manual-name").value = "";
+  }
+
+  function checkInParticipant(id, name, method) {
+    id = id || "NA-" + Date.now().toString().slice(-5);
+    name = name.trim();
+
+    const exists = attendanceData.find(r =>
+      (id && r.id === id) || r.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (exists) {
+      updateLatestResult(exists, "Already checked in");
+      showToast(name + " sudah check-in.");
+      return;
+    }
+
+    const participantId = addParticipantToSystem(id, name);
+    const groupName = autoAllocateOne(participantId);
+
+    const now = new Date();
+    const record = {
+      id,
+      name,
+      method,
+      group: groupName || "Unassigned",
+      time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      timestamp: now.toISOString(),
+      sheetStatus: "Sending..."
+    };
+
+    attendanceData.unshift(record);
+    saveLocal();
+    renderAll();
+    updateLatestResult(record, "Checked In");
+
+    sendToGoogleSheet(record);
+    showToast(name + " checked in & allocated to " + record.group);
+  }
+
+  function addParticipantToSystem(id, name) {
+    let existing = participants.find(p => p.id === id || p.name.toLowerCase() === name.toLowerCase());
+    if (existing) return existing.id;
+
+    const cleanName = name.trim();
+    const initial = cleanName.split(/\s+/).map(x => x[0]).join("").substring(0, 2).toUpperCase();
+
+    const participant = {
+      id,
+      name: cleanName,
+      course: "QR Attendance",
+      initial
+    };
+
+    participants.push(participant);
+    return participant.id;
+  }
+
+  function autoAllocateOne(participantId) {
+    if (assignments[participantId]) {
+      return getGroupName(assignments[participantId]);
+    }
+
+    let selectedGroup = null;
+
+    for (const group of groups) {
+      const count = Object.values(assignments).filter(gid => gid === group.id).length;
+      if (count < group.capacity) {
+        if (!selectedGroup || count < Object.values(assignments).filter(gid => gid === selectedGroup.id).length) {
+          selectedGroup = group;
+        }
+      }
+    }
+
+    if (!selectedGroup) return "Unassigned";
+
+    assignments[participantId] = selectedGroup.id;
+    saveLocal();
+    return selectedGroup.name;
+  }
+
+  function autoAllocateAll() {
+    participants.forEach(p => {
+      if (!assignments[p.id]) autoAllocateOne(p.id);
+    });
+    saveLocal();
+    renderAll();
+    showToast("Semua peserta yang boleh diallocate sudah dimasukkan group.");
+  }
+
+  function getGroupName(groupId) {
+    const group = groups.find(g => g.id === groupId);
+    return group ? group.name : "Unassigned";
+  }
+
+  function renderAll() {
+    renderCards();
+    renderGroups();
+    renderSummary();
+    updateCounters();
+  }
+
+  function updateCounters() {
+    document.getElementById("total-attendance-card").textContent = attendanceData.length;
+    const unassigned = participants.filter(p => !assignments[p.id]).length;
+    document.getElementById("unassigned-card").textContent = unassigned;
+  }
+
+  function updateLatestResult(record, status) {
+    document.getElementById("latest-result").innerHTML = `
+      <div class="w-16 h-16 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-3">
+        <i class="fa-solid fa-check text-2xl"></i>
+      </div>
+      <h4 class="font-extrabold text-lg">${record.name}</h4>
+      <p class="text-xs text-gray-500">ID: ${record.id}</p>
+      <p class="mt-2 text-sm"><b>${status}</b></p>
+      <p class="text-sm text-uptmOrange font-bold">${record.group || "Unassigned"}</p>
+      <p class="text-xs text-gray-400 mt-2">${record.time || ""}</p>
+    `;
+  }
+
+  function renderCards() {
+    const pool = document.getElementById("participants-pool");
+    if (!pool) return;
+
+    const keyword = (document.getElementById("participant-search")?.value || "").toLowerCase();
+    const unassigned = participants.filter(p =>
+      !assignments[p.id] &&
+      (p.name.toLowerCase().includes(keyword) || p.id.toLowerCase().includes(keyword))
+    );
+
+    if (unassigned.length === 0) {
+      pool.innerHTML = `<div class="text-center text-gray-400 py-10 text-sm">No unassigned participants</div>`;
+      return;
+    }
+
+    pool.innerHTML = unassigned.map(p => participantCardHTML(p, false)).join("");
+  }
+
+  function participantCardHTML(p, inGroup) {
+    return `
+      <div class="participant-card bg-white/95 border border-gray-200 rounded-2xl p-3 shadow-sm flex items-center gap-3"
+           draggable="true"
+           ondragstart="dragStart(event, '${p.id}')">
+        <div class="w-10 h-10 rounded-2xl bg-orange-100 text-uptmOrange font-extrabold flex items-center justify-center shadow-sm">${p.initial || "?"}</div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-sm truncate">${p.name}</p>
+          <p class="text-xs text-gray-500 truncate">${p.id}</p>
+        </div>
+        ${inGroup ? `<button onclick="unassignParticipant('${p.id}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-xmark"></i></button>` : ""}
+      </div>
+    `;
+  }
+
+  function renderGroups() {
+    const board = document.getElementById("group-board");
+    if (!board) return;
+
+    board.innerHTML = groups.map(group => {
+      const members = participants.filter(p => assignments[p.id] === group.id);
+      return `
+        <div class="w-80 bg-white/90 rounded-3xl border border-white/80 shadow-lg shadow-slate-900/5 overflow-hidden">
+          <div class="bg-gradient-to-r from-orange-50 to-white px-4 py-3 border-b border-orange-100 flex justify-between items-center">
+            <div>
+              <h3 class="font-extrabold text-uptmDark">${group.name}</h3>
+              <p class="text-xs text-gray-500">${members.length} / ${group.capacity} members</p>
+            </div>
+            <button onclick="deleteGroup('${group.id}')" class="text-gray-400 hover:text-red-600">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="min-h-[380px] p-3 space-y-3 bg-gradient-to-b from-orange-50/40 to-white"
+               ondragover="allowDrop(event)"
+               ondragleave="dragLeave(event)"
+               ondrop="dropToGroup(event, '${group.id}')">
+            ${members.length ? members.map(p => participantCardHTML(p, true)).join("") : `
+              <div class="h-64 flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-300 rounded-xl text-sm">
+                Drop participant here
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  let draggedParticipantId = null;
+
+  function dragStart(event, participantId) {
+    draggedParticipantId = participantId;
+    event.dataTransfer.setData("text/plain", participantId);
+  }
+
+  function allowDrop(event) {
+    event.preventDefault();
+    event.currentTarget.classList.add("drag-over");
+  }
+
+  function dragLeave(event) {
+    event.currentTarget.classList.remove("drag-over");
+  }
+
+  function dropToGroup(event, groupId) {
+    event.preventDefault();
+    event.currentTarget.classList.remove("drag-over");
+
+    const participantId = event.dataTransfer.getData("text/plain") || draggedParticipantId;
+    if (!participantId) return;
+
+    const group = groups.find(g => g.id === groupId);
+    const membersCount = Object.values(assignments).filter(gid => gid === groupId).length;
+
+    if (membersCount >= group.capacity && assignments[participantId] !== groupId) {
+      showToast(group.name + " sudah penuh.");
+      return;
+    }
+
+    assignments[participantId] = groupId;
+
+    const attendanceRecord = attendanceData.find(r => r.id === participantId);
+    if (attendanceRecord) {
+      attendanceRecord.group = group.name;
+      sendToGoogleSheet(attendanceRecord);
+    }
+
+    saveLocal();
+    renderAll();
+    showToast("Participant moved to " + group.name);
+  }
+
+  function unassignParticipant(participantId) {
+    delete assignments[participantId];
+
+    const attendanceRecord = attendanceData.find(r => r.id === participantId);
+    if (attendanceRecord) {
+      attendanceRecord.group = "Unassigned";
+      sendToGoogleSheet(attendanceRecord);
+    }
+
+    saveLocal();
+    renderAll();
+  }
+
+  function addGroup() {
+    const name = prompt("Nama group baru:");
+    if (!name) return;
+
+    const capacity = parseInt(prompt("Maximum members:", "5") || "5", 10);
+    groups.push({ id: "g" + Date.now(), name, capacity: capacity || 5 });
+    saveLocal();
+    renderAll();
+  }
+
+  function deleteGroup(groupId) {
+    if (!confirm("Delete group ni? Participants dalam group ni akan jadi unassigned.")) return;
+
+    Object.keys(assignments).forEach(pid => {
+      if (assignments[pid] === groupId) delete assignments[pid];
+    });
+
+    groups = groups.filter(g => g.id !== groupId);
+    saveLocal();
+    renderAll();
+  }
+
+  function renderSummary() {
+    const body = document.getElementById("summary-body");
+    if (!body) return;
+
+    if (attendanceData.length === 0) {
+      body.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-gray-400">No attendance yet.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = attendanceData.map((r, i) => `
+      <tr class="border-t">
+        <td class="px-4 py-3">${i + 1}</td>
+        <td class="px-4 py-3 font-mono text-xs">${r.id}</td>
+        <td class="px-4 py-3 font-bold">${r.name}</td>
+        <td class="px-4 py-3">${r.group || "Unassigned"}</td>
+        <td class="px-4 py-3">${r.method}</td>
+        <td class="px-4 py-3">${r.time}</td>
+        <td class="px-4 py-3 text-xs">${r.sheetStatus || "-"}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function sendToGoogleSheet(record) {
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE")) {
+      record.sheetStatus = "No URL";
+      saveLocal();
+      renderSummary();
+      return;
+    }
+
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          id: record.id,
+          name: record.name,
+          status: "Checked In",
+          group: record.group || "Unassigned",
+          method: record.method,
+          timestamp: record.timestamp
+        })
+      });
+
+      record.sheetStatus = "Sent";
+    } catch (err) {
+      record.sheetStatus = "Failed";
+      console.error(err);
+    }
+
+    saveLocal();
+    renderSummary();
+  }
+
+  function exportAttendanceCSV() {
+    const rows = [["Timestamp", "ID", "Name", "Group", "Method", "Time"]];
+    attendanceData.forEach(r => rows.push([r.timestamp, r.id, r.name, r.group, r.method, r.time]));
+    downloadCSV(rows, "attendance.csv");
+  }
+
+  function exportGroupsCSV() {
+    const rows = [["ID", "Name", "Group"]];
+    participants.forEach(p => rows.push([p.id, p.name, getGroupName(assignments[p.id])]));
+    downloadCSV(rows, "groups.csv");
+  }
+
+  function downloadCSV(rows, filename) {
+    const csv = rows.map(row => row.map(cell => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAllData() {
+    if (!confirm("Clear semua local data? Data di Google Sheets tak akan dipadam.")) return;
+    attendanceData = [];
+    participants = [];
+    assignments = {};
+    saveLocal();
+    renderAll();
+    document.getElementById("latest-result").innerHTML = `
+      <i class="fa-solid fa-user text-5xl mb-3"></i>
+      <p class="text-sm italic">Waiting for scan...</p>
+    `;
+  }
+
+  renderAll();
+</script>
+
+</body>
+</html>
